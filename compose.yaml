@@ -1,0 +1,34 @@
+services: #Iniciar o serviço
+  postgres:
+    image: postgres:17 #Defina o postgresql como o banco de dados a ser usado
+    container_name: financeflow-db #Nome do container
+    restart: unless-stopped #Nunca parar automaticamente
+
+    environment: #Configurar o banco de dados
+      POSTGRES_DB: financeflow
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+
+    ports: #A porta que o Spring vai trabalhar no banco de dados
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: financeflow-pgadmin
+    restart: unless-stopped
+
+    environment: #Usuário e senha pra entrar no DB
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+
+    ports: #A porta na qual o Spring irá acessar para entrar no PGAdmin
+      - "15432:80"
+
+    depends_on: #Depende do Postgres inciar primeiro para ele começar
+      - postgres
+
+volumes: #Isso declara um "volume nomeado" no Docker Compose para salvar os dados do banco de forma permanente.
+  postgres_data:
